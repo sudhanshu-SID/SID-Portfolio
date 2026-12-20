@@ -142,7 +142,7 @@ const NameBadge = () => {
                 >
                   {/* Default Profile Image */}
                   <img
-                    src={getCloudinaryUrl('badge')}
+                    src={getCloudinaryUrl('badge', 'image', { width: 384 })}
                     alt="Profile"
                     className="w-full h-full object-cover group-hover:opacity-0 transition-opacity duration-300"
                     draggable={false}
@@ -150,7 +150,7 @@ const NameBadge = () => {
 
                   {/* Hover Image Effect */}
                   <img
-                    src={getCloudinaryUrl('hover image')}
+                    src={getCloudinaryUrl('hover image', 'image', { width: 384 })}
                     alt="Hover Profile"
                     className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                     draggable={false}

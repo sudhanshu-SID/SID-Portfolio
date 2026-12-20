@@ -145,7 +145,7 @@ a {
 .hero-marquee-track {
   display: inline-flex;
   width: max-content;
-  animation: hero-marquee 120s linear infinite;
+  animation: hero-marquee 40s linear infinite;
   will-change: transform;
 }
 
@@ -292,6 +292,8 @@ html.lenis body {
   pointer-events: none;
 }
 
+.hero-reveal-stage:not([data-revealing]):not(.is-forced) .hero-reveal-top,
+.hero-reveal-stage:not([data-revealing]) .hero-reveal-svg,
 .hero-reveal-stage.is-forced .hero-reveal-svg {
   display: none;
 }

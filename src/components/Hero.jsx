@@ -4,7 +4,7 @@ import { getCloudinaryUrl } from '../utils/cloudinary';
 
 // The marquee text — repeated enough to fill wide screens
 const MARQUEE_TEXT = "FULL-STACK-DEVELOPER";
-const REPEAT_COUNT = 12;
+const REPEAT_COUNT = 4;
 
 // Build the text strip once
 function MarqueeStrip() {
@@ -32,6 +32,7 @@ export default function Hero() {
 
   // Liquid hover reveal state with physics-based lerp
   const stageRef = useRef(null);
+  const svgRef = useRef(null);
   const [forced, setForced] = useState(false);
   const [hoverMode] = useState('armor'); // defaults to Iron Man armor
 
@@ -48,33 +49,41 @@ export default function Hero() {
     if (isLoopRunning.current || !isVisible.current) return;
     isLoopRunning.current = true;
 
-    const animate = () => {
-      if (!isLoopRunning.current || !isVisible.current) {
+    let lastFrame;
+    const animate = (time) => {
+      const svg = svgRef.current;
+      if (!svg || !isVisible.current) {
         isLoopRunning.current = false;
         return;
       }
 
-      const el = stageRef.current;
-      if (el) {
-        // Smoothly interpolate position (0.16 easing for organic glide)
-        currentPos.current.x += (targetPos.current.x - currentPos.current.x) * 0.16;
-        currentPos.current.y += (targetPos.current.y - currentPos.current.y) * 0.16;
+      // Match the original easing at 60 Hz and keep its duration on faster displays.
+      const frames = lastFrame === undefined ? 1 : (time - lastFrame) / (1000 / 60);
+      lastFrame = time;
+      const follow = 1 - Math.pow(0.84, frames);
+      const expand = 1 - Math.pow(0.87, frames);
+      const target = targetPos.current;
+      const pos = currentPos.current;
+      const radius = forced ? 2500 : targetRadius.current;
+      pos.x += (target.x - pos.x) * follow;
+      pos.y += (target.y - pos.y) * follow;
+      currentRadius.current += (radius - currentRadius.current) * expand;
 
-        // Smoothly interpolate radius (0.13 easing for organic breath)
-        const destR = forced ? 2500 : targetRadius.current;
-        currentRadius.current += (destR - currentRadius.current) * 0.13;
-
-        el.style.setProperty('--mx', `${currentPos.current.x.toFixed(2)}px`);
-        el.style.setProperty('--my', `${currentPos.current.y.toFixed(2)}px`);
-        el.style.setProperty('--r', `${currentRadius.current.toFixed(2)}px`);
-
-        // If radius has settled to 0 and target is 0, pause loop to eliminate idle CPU drain
-        if (!forced && targetRadius.current === 0 && currentRadius.current < 0.1) {
-          currentRadius.current = 0;
-          el.style.setProperty('--r', '0px');
-          isLoopRunning.current = false;
-          return;
-        }
+      const settled = Math.abs(radius - currentRadius.current) < 0.1 &&
+        (radius === 0 || (Math.abs(target.x - pos.x) < 0.1 && Math.abs(target.y - pos.y) < 0.1));
+      if (settled) {
+        pos.x = target.x;
+        pos.y = target.y;
+        currentRadius.current = radius;
+      }
+      svg.style.setProperty('--mx', `${pos.x.toFixed(2)}px`);
+      svg.style.setProperty('--my', `${pos.y.toFixed(2)}px`);
+      svg.style.setProperty('--r', `${currentRadius.current.toFixed(2)}px`);
+      // A zero-radius mask is fully transparent. Skip both full-screen filter layers.
+      stageRef.current.toggleAttribute('data-revealing', currentRadius.current > 0);
+      if (settled) {
+        isLoopRunning.current = false;
+        return;
       }
 
       rafId.current = requestAnimationFrame(animate);
@@ -244,6 +253,7 @@ export default function Hero() {
 
         {/* SVG Liquid Amoeba Distortion Mask & Glowing Outline */}
         <svg
+          ref={svgRef}
           className="hero-reveal-svg"
           aria-hidden="true"
           focusable="false"

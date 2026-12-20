@@ -133,13 +133,13 @@ export default function MobileHero() {
                           style={{ border: "3px solid #57534e" }}
                         >
                           <img
-                            src={getCloudinaryUrl('badge')}
+                            src={getCloudinaryUrl('badge', 'image', { width: 256 })}
                             alt="Profile"
                             className="w-full h-full object-cover group-hover:opacity-0 transition-opacity duration-300"
                             draggable={false}
                           />
                           <img
-                            src={getCloudinaryUrl('hover image')}
+                            src={getCloudinaryUrl('hover image', 'image', { width: 256 })}
                             alt="Hover Profile"
                             className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                             draggable={false}
@@ -167,7 +167,7 @@ export default function MobileHero() {
                 <motion.img
                   animate={{ y: [0, -10, 0], rotate: [-15, -5, -15] }}
                   transition={{ duration: 5, repeat: Infinity, ease: 'easeInOut' }}
-                  src={getCloudinaryUrl('earbuds')}
+                  src={getCloudinaryUrl('earbuds', 'image', { width: 384 })}
                   alt="Earbuds"
                   className="w-[100px] h-[100px] sm:w-[120px] sm:h-[120px] object-contain drop-shadow-[0_15px_25px_rgba(232,68,48,0.5)]"
                 />

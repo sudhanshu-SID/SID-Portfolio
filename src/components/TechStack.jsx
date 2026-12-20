@@ -42,7 +42,7 @@ const TECHS = [
 const TechCard = ({ t, reducedMotion }) => {
   const cardRef = useRef(null);
   const [isHovered, setIsHovered] = useState(false);
-  const [transformStyle, setTransformStyle] = useState('');
+  const tilt = useMotionValue('none');
   const IconComponent = t.Icon;
 
   const handleMouseMove = (e) => {
@@ -50,21 +50,21 @@ const TechCard = ({ t, reducedMotion }) => {
     const r = cardRef.current.getBoundingClientRect();
     const dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
     const dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
-    setTransformStyle(`perspective(750px) rotateX(${-dy * 15}deg) rotateY(${dx * 15}deg) scale(1.05) translateZ(10px)`);
+    tilt.set(`perspective(750px) rotateX(${-dy * 15}deg) rotateY(${dx * 15}deg) scale(1.05) translateZ(10px)`);
   };
 
   const handleMouseEnter = () => setIsHovered(true);
   const handleMouseLeave = () => {
     setIsHovered(false);
-    setTransformStyle('');
+    tilt.set('none');
   };
 
   return (
-    <div
+    <motion.div
       ref={cardRef}
       className="tech-card group/card relative flex flex-col items-center w-[68px] sm:w-[88px] lg:w-[102px] cursor-pointer"
       style={{
-        transform: transformStyle,
+        transform: tilt,
         transition: isHovered ? 'transform .1s ease' : 'transform .45s cubic-bezier(.34,1.4,.64,1)',
         zIndex: isHovered ? 50 : 1,
       }}
@@ -129,7 +129,7 @@ const TechCard = ({ t, reducedMotion }) => {
       <div className={`mt-1.5 text-center font-dm text-[9px] sm:text-[10px] lg:text-[11px] font-semibold tracking-[0.08em] uppercase transition-colors duration-300 truncate max-w-full ${isHovered ? 'text-white drop-shadow-[0_0_8px_rgba(255,255,255,0.8)]' : 'text-white/55'}`}>
         {t.name}
       </div>
-    </div>
+    </motion.div>
   );
 };
 

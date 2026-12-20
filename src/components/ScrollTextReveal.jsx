@@ -1,5 +1,5 @@
-import React, { useMemo, useRef } from 'react';
-import { motion, useScroll, useSpring, useTransform } from 'framer-motion';
+import React, { useCallback, useLayoutEffect, useRef } from 'react';
+import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 import NameBadge from './NameBadge';
 
 /* ── colour tokens ──────────────────────────────────────────────── */
@@ -56,27 +56,20 @@ function buildWords(segments) {
  *  is static; at ~0.14 opacity on black, a dim red and a dim grey are
  *  visually indistinguishable, so the dim→bright look is preserved.
  * ───────────────────────────────────────────────────────────────── */
-const Word = React.memo(function Word({
-  word,
-  targetColor,
-  progress,
-  rangeStart,
-  rangeEnd,
-  bold,
-  italic,
-  breakBefore,
-}) {
-  const opacity = useTransform(progress, [rangeStart, rangeEnd], [0.14, 1], { clamp: true });
-  const y = useTransform(progress, [rangeStart, rangeEnd], [6, 0], { clamp: true });
+const words = buildWords(SEGMENTS);
+const STEP = (0.72 - 0.08) / words.length;
+const WINDOW = 6; // Number of simultaneously revealing words.
 
+function Word({ word, targetColor, bold, italic, breakBefore, register }) {
   return (
     <>
       {/* Paragraph break — renders a full-width spacer */}
       {breakBefore && <span className="block mt-2 sm:mt-3.5 md:mt-5" aria-hidden="true" />}
-      <motion.span
+      <span
+        ref={register}
         style={{
-          opacity,
-          y,
+          opacity: 0.14,
+          transform: 'translateY(6px)',
           color: targetColor,
           display: 'inline-block',
           fontWeight: bold ? 800 : undefined,
@@ -85,10 +78,10 @@ const Word = React.memo(function Word({
         className="mr-[0.22em] sm:mr-[0.3em] font-syne font-bold text-[13px] xs:text-[14px] sm:text-[1.12rem] md:text-[1.3rem] lg:text-[1.5rem] leading-[1.4] sm:leading-[1.3] tracking-tight"
       >
         {word}
-      </motion.span>
+      </span>
     </>
   );
-});
+}
 
 /* ── section ────────────────────────────────────────────────────── */
 export default function ScrollTextReveal({ className = '' }) {
@@ -109,13 +102,25 @@ export default function ScrollTextReveal({ className = '' }) {
     restDelta: 0.001,
   });
 
-  const words = useMemo(() => buildWords(SEGMENTS), []);
-  const total = words.length;
-
-  const START = 0.08;
-  const END = 0.72;
-  const step = (END - START) / total; // spacing between consecutive word starts
-  const WINDOW = step * 6; // each word reveals over ~6 steps → neighbours overlap → soft wave
+  const nodes = useRef([]);
+  const previous = useRef(0);
+  const updateWords = useCallback((progress) => {
+    const next = (progress - 0.08) / STEP;
+    const first = Math.max(0, Math.floor(Math.min(previous.current, next) - WINDOW));
+    const last = Math.min(words.length - 1, Math.ceil(Math.max(previous.current, next)));
+    // Include every crossed word on jumps and reversals, and only the wave on small steps.
+    for (let i = first; i <= last; i++) {
+      const fraction = Math.min(1, Math.max(0, (next - i) / WINDOW));
+      const node = nodes.current[i];
+      if (node) {
+        node.style.opacity = 0.14 + 0.86 * fraction;
+        node.style.transform = fraction === 1 ? 'none' : `translateY(${6 * (1 - fraction)}px)`;
+      }
+    }
+    previous.current = next;
+  }, []);
+  useLayoutEffect(() => { updateWords(smooth.get()); }, [smooth, updateWords]);
+  useMotionValueEvent(smooth, 'change', updateWords);
 
   /* CTA fades in right after the last word fills */
   const ctaOpacity = useTransform(smooth, [0.72, 0.86], [0, 1]);
@@ -155,23 +160,9 @@ export default function ScrollTextReveal({ className = '' }) {
                 className="select-none"
                 style={{ lineHeight: 1.35, wordBreak: 'normal', overflowWrap: 'normal' }}
               >
-                {words.map((w, i) => {
-                  const start = START + i * step;
-                  const end = Math.min(start + WINDOW, 1);
-                  return (
-                    <Word
-                      key={`${w.word}-${i}`}
-                      word={w.word}
-                      targetColor={w.targetColor}
-                      progress={smooth}
-                      rangeStart={start}
-                      rangeEnd={end}
-                      bold={w.bold}
-                      italic={w.italic}
-                      breakBefore={w.breakBefore}
-                    />
-                  );
-                })}
+                {words.map((word, i) => (
+                  <Word key={i} {...word} register={(node) => { nodes.current[i] = node; }} />
+                ))}
               </div>
 
               {/* CTA button — fades in after all words are filled */}

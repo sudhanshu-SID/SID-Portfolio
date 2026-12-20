@@ -126,9 +126,11 @@ export default function KnowMe() {
               >
                 {/* Background media: looping video or image */}
                 {spot.type === 'video' ? (
-                  <video
+                  <motion.video
                     src={spot.videoUrl}
-                    autoPlay
+                    preload="metadata"
+                    onViewportEnter={({ target }) => { target.play().catch(() => {}); }}
+                    onViewportLeave={({ target }) => { target.pause(); }}
                     loop
                     muted
                     playsInline
