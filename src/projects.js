@@ -13,6 +13,7 @@ export const allProjects = [
     year: '2026',
     category: 'Travel',
     tagline: 'Travel planner and offline diary',
+    liveUrl: 'https://preview-gly2--tredit.amplify.app/',
     sourceUrl: 'https://github.com/sudhanshu-SID/Tredit-Your_Travel_Itinerary_Diary',
     idea: 'I wanted to keep the details that get lost in a camera roll, like where to refill a water bottle or which bus to take, and let the next traveller use them.',
     tools: {

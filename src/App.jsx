@@ -119,7 +119,7 @@ export default function App({ Router = BrowserRouter, location, ProjectsPage = L
   const reducedMotion = useReducedMotion();
   return (
     <Router location={location}>
-      {!import.meta.env.SSR && <PageMetadata />}
+      <PageMetadata schemaOnly={import.meta.env.SSR} />
       <ReactLenis
         root
         options={{

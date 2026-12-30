@@ -265,7 +265,6 @@ html.lenis body {
   --r: 0px;
   --mx: 50%;
   --my: 50%;
-  cursor: pointer;
 }
 
 .hero-reveal-top {
@@ -279,11 +278,6 @@ html.lenis body {
   mask: url(#heroRevealMask);
 }
 
-.hero-reveal-stage.is-forced .hero-reveal-top {
-  -webkit-mask: none;
-  mask: none;
-}
-
 .hero-reveal-svg {
   position: absolute;
   inset: 0;
@@ -294,9 +288,8 @@ html.lenis body {
   pointer-events: none;
 }
 
-.hero-reveal-stage:not([data-revealing]):not(.is-forced) .hero-reveal-top,
-.hero-reveal-stage:not([data-revealing]) .hero-reveal-svg,
-.hero-reveal-stage.is-forced .hero-reveal-svg {
+.hero-reveal-stage:not([data-revealing]) .hero-reveal-top,
+.hero-reveal-stage:not([data-revealing]) .hero-reveal-svg {
   display: none;
 }
 

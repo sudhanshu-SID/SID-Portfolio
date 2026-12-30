@@ -77,6 +77,7 @@ export default function Preloader() {
       {visible && (
         <motion.div
           key="preloader"
+          style={{ pointerEvents: zoom ? 'none' : 'auto' }}
           className="fixed inset-0 z-[100000] flex items-center justify-center bg-black overflow-hidden"
           initial={{ opacity: 1 }}
           animate={{ opacity: zoom ? 0 : 1 }}

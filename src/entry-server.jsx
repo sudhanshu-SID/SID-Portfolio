@@ -8,7 +8,7 @@ import { pages, PageMetadata } from './PageMetadata';
 
 export function render(path) {
   const head = renderToStaticMarkup(
-    <StaticRouter location={path}><PageMetadata /></StaticRouter>
+    <StaticRouter location={path}><PageMetadata headOnly /></StaticRouter>
   );
   const body = renderToString(
     <App Router={StaticRouter} location={path} ProjectsPage={ProjectsPage} KnowMePage={KnowMePage} />

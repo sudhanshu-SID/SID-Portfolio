@@ -31,12 +31,18 @@ export const pages = {
   },
 };
 
-export function PageMetadata() {
+export function PageMetadata({ schemaOnly = false, headOnly = false }) {
   const path = useLocation().pathname.replace(/\/$/, '') || '/';
   const page = pages[path];
   if (!page) return <meta name="robots" content="noindex" />;
 
   const url = site + path;
+  const schema = page.schema && (
+    <script type="application/ld+json" key={path}>
+      {JSON.stringify({ '@context': 'https://schema.org', ...page.schema })}
+    </script>
+  );
+  if (schemaOnly) return schema;
   const image = site + '/hero-color.jpg';
   return (
     <>
@@ -51,11 +57,7 @@ export function PageMetadata() {
       <meta property="og:description" content={page.description} />
       <meta property="og:image" content={image} />
       <meta name="twitter:card" content="summary_large_image" />
-      {page.schema && (
-        <script type="application/ld+json" key={path}>
-          {JSON.stringify({ '@context': 'https://schema.org', ...page.schema })}
-        </script>
-      )}
+      {!headOnly && schema}
     </>
   );
 }

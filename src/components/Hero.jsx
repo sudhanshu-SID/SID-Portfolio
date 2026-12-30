@@ -1,4 +1,4 @@
-import React, { useRef, useState, useCallback, useEffect } from 'react';
+import React, { useRef, useCallback, useEffect } from 'react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import { getCloudinaryUrl } from '../utils/cloudinary';
 
@@ -33,9 +33,6 @@ export default function Hero() {
   // Liquid hover reveal state with physics-based lerp
   const stageRef = useRef(null);
   const svgRef = useRef(null);
-  const [forced, setForced] = useState(false);
-  const [hoverMode] = useState('armor'); // defaults to Iron Man armor
-
   const targetPos = useRef({ x: 0, y: 0 });
   const currentPos = useRef({ x: 0, y: 0 });
   const targetRadius = useRef(0);
@@ -64,7 +61,7 @@ export default function Hero() {
       const expand = 1 - Math.pow(0.87, frames);
       const target = targetPos.current;
       const pos = currentPos.current;
-      const radius = forced ? 2500 : targetRadius.current;
+      const radius = targetRadius.current;
       pos.x += (target.x - pos.x) * follow;
       pos.y += (target.y - pos.y) * follow;
       currentRadius.current += (radius - currentRadius.current) * expand;
@@ -90,7 +87,7 @@ export default function Hero() {
     };
 
     rafId.current = requestAnimationFrame(animate);
-  }, [forced]);
+  }, []);
 
   // IntersectionObserver to pause loop completely when scrolled away from Hero
   useEffect(() => {
@@ -101,7 +98,7 @@ export default function Hero() {
       ([entry]) => {
         isVisible.current = entry.isIntersecting;
         el.toggleAttribute('data-offscreen', !entry.isIntersecting);
-        if (entry.isIntersecting && (targetRadius.current > 0 || forced || currentRadius.current > 0.1)) {
+        if (entry.isIntersecting && (targetRadius.current > 0 || currentRadius.current > 0.1)) {
           startLoopIfNeeded();
         } else if (!entry.isIntersecting) {
           isLoopRunning.current = false;
@@ -118,60 +115,28 @@ export default function Hero() {
       isLoopRunning.current = false;
       if (rafId.current) cancelAnimationFrame(rafId.current);
     };
-  }, [forced, startLoopIfNeeded]);
-
-  useEffect(() => {
-    if (forced) {
-      startLoopIfNeeded();
-    }
-  }, [forced, startLoopIfNeeded]);
-
-  const updateTarget = useCallback((clientX, clientY) => {
-    const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    targetPos.current = {
-      x: clientX - rect.left,
-      y: clientY - rect.top,
-    };
-  }, []);
-
-  const onMouseEnter = useCallback((e) => {
-    const el = stageRef.current;
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      targetPos.current = { x, y };
-      if (currentRadius.current < 2) {
-        currentPos.current = { x, y };
-      }
-      const radius = Math.min(Math.max(window.innerWidth * 0.16, 150), 240);
-      targetRadius.current = radius;
-      startLoopIfNeeded();
-    }
   }, [startLoopIfNeeded]);
 
-  const onMouseMove = useCallback((e) => {
-    updateTarget(e.clientX, e.clientY);
+  const trackPointer = useCallback((event) => {
+    if (event.pointerType === 'touch') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    targetPos.current = { x, y };
+    const radius = Math.min(Math.max(rect.width * 0.16, 150), 240);
+    // Start at the pointer even if hydration missed the initial enter event.
+    if (targetRadius.current === 0) {
+      currentPos.current = { x, y };
+      currentRadius.current = radius;
+    }
+    targetRadius.current = radius;
     startLoopIfNeeded();
-  }, [updateTarget, startLoopIfNeeded]);
+  }, [startLoopIfNeeded]);
 
-  const onMouseLeave = useCallback(() => {
+  const closeReveal = useCallback(() => {
     targetRadius.current = 0;
     startLoopIfNeeded();
   }, [startLoopIfNeeded]);
-
-  const onClick = useCallback(() => {
-    setForced((f) => !f);
-  }, []);
-
-  const onKeyDown = useCallback((e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      setForced((f) => !f);
-    }
-  }, []);
 
   return (
     <section
@@ -181,15 +146,11 @@ export default function Hero() {
       <motion.div
         ref={stageRef}
         style={{ y }}
-        onMouseEnter={onMouseEnter}
-        onMouseMove={onMouseMove}
-        onMouseLeave={onMouseLeave}
-        onClick={onClick}
-        onKeyDown={onKeyDown}
-        tabIndex={0}
-        role="region"
-        aria-label="Interactive Hero Portrait"
-        className={`hero-reveal-stage ${forced ? 'is-forced' : ''} absolute inset-0 w-full h-full will-change-transform outline-none select-none`}
+        onPointerEnter={trackPointer}
+        onPointerMove={trackPointer}
+        onPointerLeave={closeReveal}
+        onPointerCancel={closeReveal}
+        className="hero-reveal-stage absolute inset-0 w-full h-full will-change-transform select-none"
       >
         {/* ========== LEVEL 1 (Bottom): Background portrait + gradient ========== */}
         <div className="absolute inset-0 z-0">
@@ -240,13 +201,9 @@ export default function Hero() {
         {/* ========== LEVEL 3.5: Interactive Liquid Hover Reveal (Gargi Dossier Style) ========== */}
         <div className="hero-reveal-top">
           <img
-            src={
-              hoverMode === 'armor'
-                ? (getCloudinaryUrl('hero-armor', 'image', { width: 1600 }) || '/hero-armor.jpg')
-                : (getCloudinaryUrl('hero-color', 'image', { width: 1600 }) || '/hero-color.jpg')
-            }
-            alt={hoverMode === 'armor' ? 'Iron Man Armor Portrait' : 'Vibrant Color Portrait'}
-            fetchPriority="low"
+            src={getCloudinaryUrl('hero-armor', 'image', { width: 1600 }) || '/hero-armor.jpg'}
+            alt=""
+            fetchPriority="high"
             loading="eager"
             className="absolute inset-0 w-full h-full object-cover object-top sm:object-center scale-105"
           />
