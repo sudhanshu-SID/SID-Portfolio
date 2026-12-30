@@ -1,10 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnimatePresence, motion, useScroll, useTransform, useMotionValueEvent } from 'framer-motion';
 import { Link } from 'react-router-dom';
+import { useLenis } from 'lenis/react';
 
 const MotionLink = motion.create ? motion.create(Link) : motion(Link);
 
 export default function Navbar() {
+  const lenis = useLenis();
   const { scrollY } = useScroll();
   const navBg = useTransform(scrollY, [0, 80], ['rgba(0,0,0,0)', 'rgba(0,0,0,0.85)']);
 
@@ -49,9 +51,8 @@ export default function Navbar() {
   const scrollToId = (id) => {
     const el = document.getElementById(id);
     if (!el) return;
-    setTimeout(() => {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }, 80);
+    if (lenis) lenis.scrollTo(el, { immediate: !lenis.options.smoothWheel });
+    else el.scrollIntoView();
   };
 
   const menuVariants = {
@@ -99,7 +100,7 @@ export default function Navbar() {
     <>
       <motion.nav
         style={{ backgroundColor: open ? 'transparent' : navBg }}
-        className={`fixed top-0 left-0 right-0 z-[110] border-b border-transparent transition-all duration-300 ${
+        className={`fixed top-0 left-0 right-0 ${open ? 'z-[110]' : 'z-40'} border-b border-transparent transition-[backdrop-filter] duration-300 ${
           !open && scrolled ? 'backdrop-blur-md' : 'backdrop-blur-none'
         }`}
       >
@@ -109,7 +110,8 @@ export default function Navbar() {
             onClick={(e) => {
               e.preventDefault();
               setOpen(false);
-              window.scrollTo({ top: 0, behavior: 'smooth' });
+              if (lenis) lenis.scrollTo(0, { immediate: !lenis.options.smoothWheel });
+              else window.scrollTo(0, 0);
             }}
             className="font-syne font-extrabold text-white tracking-[-0.03em] text-lg relative z-[120]"
             aria-label="TD Home"

@@ -1,21 +1,21 @@
-import { useState, useEffect } from "react";
-import { motion } from "framer-motion";
+import { useState, useEffect, useRef } from "react";
+import { motion, useInView } from "framer-motion";
 import { getCloudinaryUrl } from '../utils/cloudinary';
 
 /* ──────────────────────────────────────────────
    The Real Stack definition
    ────────────────────────────────────────────── */
 const realStack = [
-  { name: "Coffee",       icon: <img src={getCloudinaryUrl('ice coffee')} alt="Coffee" className="w-10 h-10 object-contain drop-shadow-xl" /> },
-  { name: "Cursor",       icon: <img src={getCloudinaryUrl('cursor')} alt="Cursor" className="w-8 h-8 object-contain" /> },
-  { name: "Claude",       icon: <img src={getCloudinaryUrl('claude')} alt="Claude" className="w-8 h-8 object-contain" /> },
-  { name: "ChatGPT",      icon: <img src={getCloudinaryUrl('chat_gpt')} alt="ChatGPT" className="w-8 h-8 object-contain" /> },
-  { name: "Gemini",       icon: <img src={getCloudinaryUrl('Geminii')} alt="Gemini" className="w-8 h-8 object-contain" /> },
-  { name: "AI Studio",    icon: <img src={getCloudinaryUrl('ai studio')} alt="AI Studio" className="w-8 h-8 object-contain" /> },
-  { name: "Perplexity",   icon: <img src={getCloudinaryUrl('perplexity')} alt="Perplexity" className="w-8 h-8 object-contain" /> },
-  { name: "Antigravity",  icon: <img src={getCloudinaryUrl('Antigravity')} alt="Antigravity" className="w-8 h-8 object-contain" /> },
-  { name: "Emergent",     icon: <img src={getCloudinaryUrl('emergent')} alt="Emergent" className="w-8 h-8 object-contain" /> },
-  { name: "Stitch",       icon: <img src={getCloudinaryUrl('stitch')} alt="Stitch" className="w-8 h-8 object-cover rounded-md" /> },
+  { name: "Coffee",       icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('ice coffee', 'image', { width: 128 })} alt="Coffee" className="w-10 h-10 object-contain drop-shadow-xl" /> },
+  { name: "Cursor",       icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('cursor', 'image', { width: 128 })} alt="Cursor" className="w-8 h-8 object-contain" /> },
+  { name: "Claude",       icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('claude', 'image', { width: 128 })} alt="Claude" className="w-8 h-8 object-contain" /> },
+  { name: "ChatGPT",      icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('chat_gpt', 'image', { width: 128 })} alt="ChatGPT" className="w-8 h-8 object-contain" /> },
+  { name: "Gemini",       icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('Geminii', 'image', { width: 128 })} alt="Gemini" className="w-8 h-8 object-contain" /> },
+  { name: "AI Studio",    icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('ai studio', 'image', { width: 128 })} alt="AI Studio" className="w-8 h-8 object-contain" /> },
+  { name: "Perplexity",   icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('perplexity', 'image', { width: 128 })} alt="Perplexity" className="w-8 h-8 object-contain" /> },
+  { name: "Antigravity",  icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('Antigravity', 'image', { width: 128 })} alt="Antigravity" className="w-8 h-8 object-contain" /> },
+  { name: "Emergent",     icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('emergent', 'image', { width: 128 })} alt="Emergent" className="w-8 h-8 object-contain" /> },
+  { name: "Stitch",       icon: <img loading="lazy" decoding="async" src={getCloudinaryUrl('stitch', 'image', { width: 128 })} alt="Stitch" className="w-8 h-8 object-cover rounded-md" /> },
 ];
 
 
@@ -23,6 +23,8 @@ const realStack = [
    RealToolsFolder Component
    ────────────────────────────────────────────── */
 export function RealToolsFolder({ onHoverChange }) {
+  const folder = useRef(null);
+  const nearFolder = useInView(folder, { once: true, margin: '600px 0px' });
   const [hovered, setHovered] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -53,6 +55,7 @@ export function RealToolsFolder({ onHoverChange }) {
     <>
       <div className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 scale-[0.45] sm:scale-100 origin-bottom-right">
         <motion.div
+          ref={folder}
           onMouseEnter={() => { if (typeof window !== "undefined" && window.innerWidth >= 640) handleHoverStart(); }}
           onMouseLeave={() => { if (typeof window !== "undefined" && window.innerWidth >= 640) handleHoverEnd(); }}
           onClick={() => { if (typeof window !== "undefined" && window.innerWidth < 640) handleToggle(); }}
@@ -95,7 +98,7 @@ export function RealToolsFolder({ onHoverChange }) {
           animate={{ scale: hovered ? (isMobile ? 1.75 : 1) : 1 }}
           transition={{ type: "spring", stiffness: 260, damping: 20 }}
         >
-          {realStack.map((tool, i) => {
+          {(nearFolder || hovered) && realStack.map((tool, i) => {
             const isCoffee = tool.name === "Coffee";
             
             let radius, arcIndex, arcCount;

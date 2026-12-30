@@ -100,6 +100,7 @@ export default function Hero() {
     const observer = new IntersectionObserver(
       ([entry]) => {
         isVisible.current = entry.isIntersecting;
+        el.toggleAttribute('data-offscreen', !entry.isIntersecting);
         if (entry.isIntersecting && (targetRadius.current > 0 || forced || currentRadius.current > 0.1)) {
           startLoopIfNeeded();
         } else if (!entry.isIntersecting) {
@@ -195,6 +196,7 @@ export default function Hero() {
           <img
             src={getCloudinaryUrl('hero-full', 'image', { width: 1600 })}
             alt="Portrait"
+            fetchPriority="high"
             loading="eager"
             className="absolute inset-0 w-full h-full object-cover object-top sm:object-center scale-105 pointer-events-none"
           />
@@ -244,6 +246,7 @@ export default function Hero() {
                 : (getCloudinaryUrl('hero-color', 'image', { width: 1600 }) || '/hero-color.jpg')
             }
             alt={hoverMode === 'armor' ? 'Iron Man Armor Portrait' : 'Vibrant Color Portrait'}
+            fetchPriority="low"
             loading="eager"
             className="absolute inset-0 w-full h-full object-cover object-top sm:object-center scale-105"
           />

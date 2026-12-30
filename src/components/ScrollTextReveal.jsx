@@ -1,6 +1,7 @@
 import React, { useCallback, useLayoutEffect, useRef } from 'react';
 import { motion, useMotionValueEvent, useScroll, useSpring, useTransform } from 'framer-motion';
 import NameBadge from './NameBadge';
+import { useLenis } from 'lenis/react';
 
 /* ── colour tokens ──────────────────────────────────────────────── */
 const RED = '#E84430';
@@ -86,6 +87,7 @@ function Word({ word, targetColor, bold, italic, breakBefore, register }) {
 /* ── section ────────────────────────────────────────────────────── */
 export default function ScrollTextReveal({ className = '' }) {
   const containerRef = useRef(null);
+  const lenis = useLenis();
 
   const { scrollYProgress } = useScroll({
     target: containerRef,
@@ -172,6 +174,14 @@ export default function ScrollTextReveal({ className = '' }) {
               >
                 <a
                   href="#projects"
+                  onClick={(event) => {
+                    if (!lenis?.options.smoothWheel || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                    event.preventDefault();
+                    if (window.location.hash !== '#projects') {
+                      window.history.pushState(window.history.state, '', '#projects');
+                    }
+                    lenis.scrollTo('#projects');
+                  }}
                   className="group inline-flex items-center gap-2 px-5 sm:px-7 py-2 sm:py-3 rounded-full border border-white/15 text-white/60 text-xs sm:text-sm font-dm tracking-wide hover:border-white/40 hover:text-white transition-all duration-300"
                 >
                   See my Projects

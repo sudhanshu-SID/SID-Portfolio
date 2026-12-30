@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { motion, useMotionTemplate, useMotionValue, useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useReducedMotion } from 'framer-motion';
 import { RealToolsFolder } from './RealToolsFolder';
 import {
   SiReact,
@@ -154,15 +154,11 @@ export default function TechStack() {
     >
       {/* Dynamic ambient mouse glow based on site accent color */}
       <motion.div
-        className="pointer-events-none absolute -inset-px opacity-0 transition duration-500 group-hover:opacity-100 z-0"
+        className="pointer-events-none absolute left-0 top-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100 z-0"
         style={{
-          background: useMotionTemplate`
-            radial-gradient(
-              650px circle at ${mouseX}px ${mouseY}px,
-              rgba(232, 68, 48, 0.04),
-              transparent 80%
-            )
-          `,
+          x: mouseX, y: mouseY,
+          width: 1040, height: 1040, margin: -520,
+          background: 'radial-gradient(circle closest-side, rgba(232, 68, 48, 0.04), transparent)',
         }}
       />
 

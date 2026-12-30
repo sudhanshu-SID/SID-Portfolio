@@ -1,13 +1,17 @@
-import React, { useEffect } from "react";
-import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
+import React, { useEffect, useRef } from "react";
+import { motion, useInView, useMotionValue, useReducedMotion, useSpring, useTransform } from "framer-motion";
 import { getCloudinaryUrl } from '../utils/cloudinary';
 
 const NameBadge = () => {
+  const badge = useRef(null);
+  const visible = useInView(badge);
+  const reducedMotion = useReducedMotion();
   const mouseX = useMotionValue(0);
   const springX = useSpring(mouseX, { stiffness: 60, damping: 18 });
   const rotateXVal = useTransform(springX, [-80, 80], [-5, 5]);
 
   useEffect(() => {
+    if (!visible || reducedMotion) return;
     let raf = 0;
     const handleMouseMove = (e) => {
       if (raf) return;
@@ -31,15 +35,16 @@ const NameBadge = () => {
       window.removeEventListener("mousemove", handleMouseMove);
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [mouseX]);
+  }, [mouseX, visible, reducedMotion]);
 
   return (
     // The absolute positioning makes it "hang" from the top of its parent container
     <motion.div
+      ref={badge}
       style={{ x: springX, rotate: rotateXVal }}
       className="flex flex-col items-center absolute -left-[10%] sm:left-[2%] md:left-[4%] lg:left-[8%] xl:left-[10%] top-[-80px] z-50 scale-[0.6] sm:scale-[0.55] md:scale-[0.7] lg:scale-[0.85] xl:scale-100 origin-top"
     >
-      <a href="#" className="badge-swing flex flex-col items-center cursor-pointer group">
+      <a href="#" style={{ animationPlayState: visible && !reducedMotion ? 'running' : 'paused' }} className="badge-swing flex flex-col items-center cursor-pointer group">
 
         {/* 1. Lanyard Strap */}
         <div className="w-[26px] h-[240px] bg-stone-800 relative shadow-sm z-0">

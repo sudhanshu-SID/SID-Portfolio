@@ -1,76 +1,7 @@
 import React, { useRef, useEffect, useState } from 'react';
 import { motion, useScroll, useTransform } from 'framer-motion';
-import { Link } from 'react-router-dom';
-
-// ── Project images ──────────────────────────────────────
-import { getCloudinaryUrl } from '../utils/cloudinary';
-
-const allProjects = [
-  {
-    id: '01',
-    title: 'Get-it-done',
-    year: '2026',
-    category: 'Productivity',
-    tagline: 'Anti-Procrastination Task Manager',
-    tech: ['React', 'TypeScript', 'Node.js', 'MongoDB', 'TailwindCSS'],
-    video: getCloudinaryUrl('get-it-done_DEMO', 'video'),
-    image: getCloudinaryUrl('get-it-done-poster', 'image'),
-    href: 'https://github.com/sudhanshu-SID/Get-it-done',
-    description:
-      'A brutalist, anti-procrastination task manager designed for maximum focus, strict timeboxing, dynamic goals, and severe accountability systems with automated penalty strikes.',
-    color: '#E84430',
-  },
-  {
-    id: '02',
-    title: 'YumeCav',
-    year: '2025',
-    category: 'E-commerce',
-    tagline: 'Elevate Your Reality',
-    tech: ['React', 'TypeScript', 'Supabase', 'Razorpay', 'Shiprocket'],
-    video: getCloudinaryUrl('yumecav_demo', 'video'),
-    image: getCloudinaryUrl('yumecav-poster', 'image'),
-    description:
-      'A fully customised e-commerce platform selling high-quality posters and stickers with an aesthetic design targeting GenZ audiences. Features B2B selling capabilities, Razorpay payment integration, and Shiprocket logistics. Deployed on Vercel.',
-    color: '#9333ea',
-  },
-  {
-    id: '03',
-    title: 'The Ideal Firm',
-    year: '2025',
-    category: 'Corporate',
-    tagline: 'Amplify Your Digital Presence',
-    tech: ['React', 'TypeScript'],
-    video: getCloudinaryUrl('Ideal_Firm_demo', 'video'),
-    image: getCloudinaryUrl('Project-TheidealFirm'),
-    description:
-      'A clean, professional static site showcasing digital marketing services provided by the company. Integrated with WhatsApp for quick inquiries and a contact form for lead generation.',
-    color: '#0ea5e9',
-  },
-  {
-    id: '04',
-    title: 'RideWheelz',
-    year: '2025',
-    category: 'Vehicle Rental',
-    tagline: 'Rent. Drive. Discover.',
-    tech: ['WordPress', 'PHP', 'CSS'],
-    image: getCloudinaryUrl('Project-RizeWheelz'),
-    description:
-      'A vehicle rental platform with integrated travel plans, built for a self-drive rental business in Guwahati. Includes booking system and travel itinerary features.',
-    color: '#f97316',
-  },
-  {
-    id: '05',
-    title: 'The Country Wheels',
-    year: '2025',
-    category: 'Vehicle Rental',
-    tagline: 'Book Rides From Home',
-    tech: ['WordPress', 'PHP', 'CSS'],
-    image: getCloudinaryUrl('Project-countryWheels'),
-    description:
-      'Premium bike & car rental website enabling seamless bookings with extended rental hour options. Built with WordPress for easy content management by the business.',
-    color: '#22c55e',
-  },
-];
+import { Link, useLocation } from 'react-router-dom';
+import { allProjects } from '../projects';
 
 /* ── Project Card ────────────────────────────────────────── */
 function ProjectCard({ project, index }) {
@@ -264,7 +195,16 @@ function ProjectCard({ project, index }) {
         <div className="min-w-0">
           <div className="flex items-center gap-3">
             <h3 className="font-syne font-bold text-2xl md:text-3xl tracking-tight text-white group-hover:text-white transition-colors duration-300">
-              {project.title}
+              {project.href ? (
+                <a
+                  href={project.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={project.href.startsWith('https://github.com/') ? `${project.title} on GitHub` : `Visit ${project.title}`}
+                >
+                  {project.title}
+                </a>
+              ) : project.title}
             </h3>
             <div
               className="w-2 h-2 rounded-full transition-transform duration-300 group-hover:scale-150"
@@ -308,9 +248,12 @@ function ProjectCard({ project, index }) {
 
 /* ── Projects Page ───────────────────────────────────────── */
 export default function ProjectsPage() {
+  const { hash } = useLocation();
   useEffect(() => {
-    window.scrollTo(0, 0);
-  }, []);
+    const target = document.getElementById(hash.slice(1));
+    if (target) target.scrollIntoView({ block: 'start' });
+    else window.scrollTo(0, 0);
+  }, [hash]);
 
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
@@ -447,7 +390,9 @@ export default function ProjectsPage() {
       <section className="max-w-7xl mx-auto px-6 lg:px-12 py-16 md:py-24">
         <div className="grid grid-cols-1 gap-16 md:gap-24">
           {allProjects.map((project, index) => (
-            <ProjectCard key={project.id} project={project} index={index} />
+            <div key={project.id} id={`project-${project.id}`} className="scroll-mt-24">
+              <ProjectCard project={project} index={index} />
+            </div>
           ))}
         </div>
 

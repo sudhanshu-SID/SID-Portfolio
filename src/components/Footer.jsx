@@ -81,7 +81,7 @@ export default function Footer() {
   return (
     <footer
       id="contact"
-      className="relative z-30 w-full min-h-screen flex flex-col justify-between px-6 sm:px-12 lg:px-20 pt-10 sm:pt-16 pb-8 sm:pb-12 bg-[#1e1e24] border-t border-white/10 group select-none shadow-[0_-30px_70px_rgba(0,0,0,0.9)]"
+      className="relative z-50 w-full min-h-screen flex flex-col justify-between px-6 sm:px-12 lg:px-20 pt-10 sm:pt-16 pb-8 sm:pb-12 bg-[#1e1e24] border-t border-white/10 group select-none shadow-[0_-30px_70px_rgba(0,0,0,0.9)]"
     >
       {/* ═══════ TOP SECTION: Full Headline & CTA ═══════ */}
       <div className="pt-4 sm:pt-8 flex flex-col lg:flex-row lg:items-end justify-between gap-8 sm:gap-12">

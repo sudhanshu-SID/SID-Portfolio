@@ -108,10 +108,8 @@ function HomePage() {
           {/* Scroll runway: TechStack remains pinned while scrolling through this duration */}
           <div className="h-[40vh] pointer-events-none" />
 
-          {/* Footer: higher stacking order (z-20), slides up naturally over TechStack */}
-          <div className="relative z-20 w-full">
-            <Footer />
-          </div>
+          {/* The footer slides over both the sticky tech stack and the fixed navigation. */}
+          <Footer />
         </div>
       </main>
     </>
@@ -119,18 +117,17 @@ function HomePage() {
 }
 
 export default function App() {
+  const reducedMotion = useReducedMotion();
   return (
     <BrowserRouter>
       <ReactLenis
         root
         options={{
-          // Frame-rate-independent premium glide on desktop; native 120Hz momentum on touch
-          duration: 0.85,
-          easing: (t) => (t === 1 ? 1 : 1 - Math.pow(2, -10 * t)),
-          wheelMultiplier: 1.0,
-          touchMultiplier: 0,
-          smoothWheel: true,
+          // Follow successive wheel deltas without restarting a fixed-duration tween.
+          lerp: 0.15,
+          smoothWheel: !reducedMotion,
           syncTouch: false,
+          stopInertiaOnNavigate: true,
         }}
       >
         <div className="min-h-screen bg-[#000000] text-[#F5F5F5] relative" style={{ overflowX: 'clip' }}>
