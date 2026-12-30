@@ -2,6 +2,7 @@ import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { motion, useMotionValue, useSpring, useReducedMotion } from 'framer-motion';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { ReactLenis } from 'lenis/react';
+import { PageMetadata } from './PageMetadata.jsx';
 import ScrollProgress from './components/ScrollProgress.jsx';
 import Navbar from './components/Navbar.jsx';
 import Hero from './components/Hero.jsx';
@@ -13,8 +14,8 @@ import Footer from './components/Footer.jsx';
 import Preloader from './components/Preloader.jsx';
 
 // Secondary routes are lazy-loaded so they stay out of the initial home bundle.
-const ProjectsPage = lazy(() => import('./components/ProjectsPage.jsx'));
-const KnowMePage = lazy(() => import('./components/KnowMePage.jsx'));
+const LazyProjectsPage = lazy(() => import('./components/ProjectsPage.jsx'));
+const LazyKnowMePage = lazy(() => import('./components/KnowMePage.jsx'));
 
 function CursorFX() {
   const reducedMotion = useReducedMotion();
@@ -70,14 +71,12 @@ function CursorFX() {
 }
 
 function useIsMobile(breakpoint = 640) {
-  const [isMobile, setIsMobile] = useState(() => {
-    if (typeof window === 'undefined') return false;
-    return window.innerWidth < breakpoint;
-  });
+  const [isMobile, setIsMobile] = useState(false);
 
   useEffect(() => {
     const mql = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
     const onChange = (e) => setIsMobile(e.matches);
+    onChange(mql);
     setIsMobile(mql.matches);
     mql.addEventListener('change', onChange);
     return () => mql.removeEventListener('change', onChange);
@@ -116,10 +115,11 @@ function HomePage() {
   );
 }
 
-export default function App() {
+export default function App({ Router = BrowserRouter, location, ProjectsPage = LazyProjectsPage, KnowMePage = LazyKnowMePage }) {
   const reducedMotion = useReducedMotion();
   return (
-    <BrowserRouter>
+    <Router location={location}>
+      {!import.meta.env.SSR && <PageMetadata />}
       <ReactLenis
         root
         options={{
@@ -152,6 +152,6 @@ export default function App() {
           </Suspense>
         </div>
       </ReactLenis>
-    </BrowserRouter>
+    </Router>
   );
 }

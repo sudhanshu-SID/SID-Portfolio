@@ -111,7 +111,7 @@ export default function KnowMePage() {
             transition={{ duration: 0.6, delay: 0.5 }}
             className="mt-8 font-dm text-lg md:text-xl text-white/40 max-w-xl leading-relaxed"
           >
-            A peek into who I am when the IDE is closed — 
+            I’m Sudhanshu Ranjan, a full stack developer. Beyond the code, I share
             the places I explore, the trails I chase, and the stories I collect along the way.
           </motion.p>
 

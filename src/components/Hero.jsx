@@ -318,7 +318,7 @@ export default function Hero() {
             className="absolute bottom-6 md:bottom-8 left-6 md:left-12 pointer-events-auto pb-[env(safe-area-inset-bottom)]"
           >
             <p className="font-dm text-xs md:text-sm tracking-[0.2em] uppercase text-accent font-medium mb-1">
-              FULL STACK DEVELOPER
+              Sudhanshu Ranjan · FULL STACK DEVELOPER
             </p>
             <h1 className="font-syne font-extrabold text-[clamp(1.5rem,3.6vw,2.5rem)] tracking-tight text-white leading-tight">
               EXPERIMENTING WITH<br />

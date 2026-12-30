@@ -28,15 +28,15 @@ export default function Preloader() {
 
   // Decide up-front whether to play: skip for reduced-motion users and for
   // anyone who has already seen it this tab session.
-  const [visible, setVisible] = useState(() => {
-    if (typeof window === 'undefined') return false;
+  const [visible, setVisible] = useState(false);
+  useEffect(() => {
     try {
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return false;
-      return sessionStorage.getItem(SESSION_KEY) !== 'true';
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      setVisible(sessionStorage.getItem(SESSION_KEY) !== 'true');
     } catch {
-      return true;
+      setVisible(true);
     }
-  });
+  }, []);
   const [index, setIndex] = useState(0);
   const [zoom, setZoom] = useState(false);
 

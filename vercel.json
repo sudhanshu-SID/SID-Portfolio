@@ -1,8 +1,24 @@
 {
+  "redirects": [
+    {
+      "source": "/projects/",
+      "destination": "/projects",
+      "permanent": true
+    },
+    {
+      "source": "/knowme/",
+      "destination": "/knowme",
+      "permanent": true
+    }
+  ],
   "rewrites": [
     {
-      "source": "/(.*)",
-      "destination": "/index.html"
+      "source": "/projects",
+      "destination": "/projects.html"
+    },
+    {
+      "source": "/knowme",
+      "destination": "/knowme.html"
     }
   ]
 }

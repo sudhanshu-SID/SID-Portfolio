@@ -229,7 +229,7 @@ export default function MobileHero() {
             {/* Left: Titles */}
             <div className="relative z-10">
               <p className="font-dm text-[11px] sm:text-xs tracking-[0.2em] uppercase text-accent font-medium mb-1.5">
-                FULL STACK DEVELOPER
+                Sudhanshu Ranjan · FULL STACK DEVELOPER
               </p>
               <h1 className="font-syne font-extrabold text-[clamp(1.3rem,5.6vw,1.75rem)] tracking-tight text-white leading-[1.1]">
                 EXPERIMENTING WITH<br />

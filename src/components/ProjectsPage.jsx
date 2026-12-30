@@ -181,66 +181,54 @@ function ProjectCard({ project, index }) {
           </div>
         )}
 
-        {/* Bottom hover info */}
-        <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 translate-y-4 opacity-0 group-hover:translate-y-0 group-hover:opacity-100 transition-all duration-500 pointer-events-none">
-          <p className="font-dm text-sm text-white/80 leading-relaxed max-w-2xl">
-            {project.description}
+      </div>
+
+      <div className="mt-6 grid gap-6 md:grid-cols-2 md:gap-12 font-dm">
+        <div>
+          <h3 className="font-syne font-bold text-2xl md:text-3xl">
+            {project.title}
+          </h3>
+          <p className="mt-2 text-xs uppercase tracking-[0.12em] text-white/60">
+            {project.category} · {project.year}
           </p>
-        </div>
-      </div>
-
-      {/* Info below the image */}
-      <div className="mt-6 flex items-start justify-between gap-6">
-        {/* Left: Title, category, tagline */}
-        <div className="min-w-0">
-          <div className="flex items-center gap-3">
-            <h3 className="font-syne font-bold text-2xl md:text-3xl tracking-tight text-white group-hover:text-white transition-colors duration-300">
-              {project.href ? (
-                <a
-                  href={project.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={project.href.startsWith('https://github.com/') ? `${project.title} on GitHub` : `Visit ${project.title}`}
-                >
-                  {project.title}
-                </a>
-              ) : project.title}
-            </h3>
-            <div
-              className="w-2 h-2 rounded-full transition-transform duration-300 group-hover:scale-150"
-              style={{ backgroundColor: project.color }}
-            />
-          </div>
-          <div className="mt-2 flex items-center gap-3 text-xs uppercase tracking-[0.12em] text-[#555] font-dm">
-            <span>{project.category}</span>
-            <span className="w-1 h-1 rounded-full bg-[#444]" />
-            <span>{project.year}</span>
+          <p className="mt-4 leading-relaxed text-white/80">{project.description}</p>
+          {project.idea && (
+            <p className="mt-3 leading-relaxed text-white/70">{project.idea}</p>
+          )}
+          <div className="mt-5 flex flex-wrap gap-5">
+            {project.liveUrl && (
+              <a href={project.liveUrl} target="_blank" rel="noopener noreferrer"
+                aria-label={`Visit ${project.title} live site`}
+                className="underline underline-offset-4 hover:text-accent">
+                Live site ↗
+              </a>
+            )}
+            {project.sourceUrl && (
+              <a href={project.sourceUrl} target="_blank" rel="noopener noreferrer"
+                aria-label={`View ${project.title} on GitHub`}
+                className="underline underline-offset-4 hover:text-accent">
+                GitHub ↗
+              </a>
+            )}
           </div>
         </div>
 
-        {/* Right: Tech pills */}
-        <div className="hidden md:flex items-center gap-2 flex-wrap justify-end flex-shrink-0">
-          {project.tech.map((t) => (
-            <span
-              key={t}
-              className="text-[10px] uppercase tracking-widest text-[#555] border border-[#222] rounded-full px-3 py-1 transition-colors duration-300 group-hover:text-[#888] group-hover:border-[#333]"
-            >
-              {t}
+        <details className="self-start border-y border-white/15 py-4">
+          <summary className="cursor-pointer font-medium hover:text-accent">
+            Tools and why I chose them
+            <span className="mt-2 block text-sm font-normal text-white/65">
+              {project.tech.join(' · ')}
             </span>
-          ))}
-        </div>
-      </div>
-
-      {/* Mobile tech pills */}
-      <div className="flex md:hidden items-center gap-2 flex-wrap mt-3">
-        {project.tech.map((t) => (
-          <span
-            key={t}
-            className="text-[10px] uppercase tracking-widest text-[#555] border border-[#222] rounded-full px-2.5 py-0.5"
-          >
-            {t}
-          </span>
-        ))}
+          </summary>
+          <dl className="mt-5 space-y-4 text-sm leading-relaxed">
+            {Object.entries(project.tools).map(([tool, reason]) => (
+              <div key={tool}>
+                <dt className="font-medium">{tool}</dt>
+                <dd className="text-white/70">{reason}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
       </div>
     </motion.div>
   );
